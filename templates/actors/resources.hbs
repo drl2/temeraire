@@ -15,10 +15,13 @@
 			</button>
 		</header>
 		{{#each resourceRows as |item|}}
-			<div class="tem-bio__item tem-resources__resource">
-				<div class="tem-bio__connection-details">
-					<span class="tem-bio__connection-name">{{item.name}}</span>
-				</div>
+			<div class="tem-bio__item tem-resources__resource" data-item-id="{{item.id}}">
+				<details class="tem-bio__connection-details">
+					<summary class="tem-bio__connection-name" draggable="true">{{item.name}}</summary>
+					{{#if item.description}}
+					<div class="tem-bio__connection-description">{{item.description}}</div>
+					{{/if}}
+				</details>
 				<button
 					type="button"
 					data-action="editResourceItem"
@@ -60,9 +63,9 @@
 			</button>
 		</header>
 		{{#each itemsByType.equipment as |item|}}
-			<div class="tem-bio__item">
+			<div class="tem-bio__item" data-item-id="{{item.id}}">
 				<div class="tem-bio__connection-details">
-					<span class="tem-bio__connection-name">{{item.name}}</span>
+					<span class="tem-bio__connection-name" draggable="true">{{item.name}}</span>
 				</div>
 				<button
 					type="button"
@@ -101,9 +104,9 @@
 			</button>
 		</header>
 		{{#each itemsByType.crew as |item|}}
-			<div class="tem-bio__item">
+			<div class="tem-bio__item" data-item-id="{{item.id}}">
 				<details class="tem-bio__connection-details tem-resources__crew-details">
-					<summary class="tem-bio__connection-name">
+					<summary class="tem-bio__connection-name" draggable="true">
 						<span>{{item.name}}</span>
 						<span class="tem-resources__crew-rating">{{localize "Temeraire.Rating"}}: {{item.system.rating}}</span>
 					</summary>

@@ -37,6 +37,11 @@
 .application.temeraire-sheet .window-content {
   overflow-y: auto;
 }
+.application.temeraire-sheet form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
 .tem-sheet-layout {
   display: flex;
   flex-direction: column;
@@ -758,11 +763,13 @@
 }
 .tem-item-sheet-layout__content {
   min-width: 0;
+  width: 100%;
 }
 .tem-devotion-item-sheet,
 .tem-base-item-sheet {
   display: grid;
   gap: 1rem;
+  width: 100%;
 }
 .tem-devotion-item-sheet__field,
 .tem-base-item-sheet__field {
@@ -770,12 +777,17 @@
   grid-template-columns: max-content minmax(0, 1fr);
   align-items: center;
   gap: 0.75rem;
+  width: 100%;
 }
 .tem-devotion-item-sheet__field.tem-devotion-item-sheet__field--multiline,
 .tem-base-item-sheet__field.tem-devotion-item-sheet__field--multiline,
 .tem-devotion-item-sheet__field.tem-base-item-sheet__field--multiline,
 .tem-base-item-sheet__field.tem-base-item-sheet__field--multiline {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
   align-items: start;
+  width: 100%;
 }
 .tem-devotion-item-sheet__field input[type="text"],
 .tem-base-item-sheet__field input[type="text"],
@@ -788,7 +800,10 @@
 }
 .tem-devotion-item-sheet__field textarea,
 .tem-base-item-sheet__field textarea {
-  resize: vertical;
+  resize: both;
+  width: 100%;
+  min-height: 10rem;
+  box-sizing: border-box;
 }
 .tem-devotion-item-sheet__rank {
   display: flex;

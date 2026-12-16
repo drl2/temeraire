@@ -57,8 +57,8 @@
             </button>
         </header>
         {{#each itemsByType.areaofexpertise as |item|}}
-            <div class="tem-bio__item">
-                <span class="tem-bio__item-name">{{item.name}}</span>
+            <div class="tem-bio__item" data-item-id="{{item.id}}">
+                <span class="tem-bio__item-name" draggable="true">{{item.name}}</span>
                 <select
                     class="tem-bio__item-level"
                     data-area-of-expertise-level="{{item.id}}"
@@ -103,9 +103,9 @@
             </button>
         </header>
         {{#each itemsByType.connection as |item|}}
-            <div class="tem-bio__item">
+            <div class="tem-bio__item" data-item-id="{{item.id}}">
                 <div class="tem-bio__connection-details">
-                    <span class="tem-bio__connection-name">{{item.name}}</span>
+                    <span class="tem-bio__connection-name" draggable="true">{{item.name}}</span>
                     <span class="tem-bio__connection-description">{{item.system.description}}</span>
                 </div>
                 <button

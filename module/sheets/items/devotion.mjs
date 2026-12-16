@@ -2,6 +2,9 @@ import BaseItemSheet from "./baseitem.mjs";
 
 export default class DevotionItemSheet extends BaseItemSheet {
     static DEFAULT_OPTIONS = {
+        window: {
+            resizable: true
+        },
         form: {
             submitOnChange: true,
             closeOnSubmit: false

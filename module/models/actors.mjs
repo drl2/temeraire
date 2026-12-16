@@ -6,8 +6,8 @@ class PCBaseActorModel extends foundry.abstract.TypeDataModel {
         const abilityScore = {requiredInteger, min: 0, max: 4, initial: 0};
         const skillLevel = {requiredInteger, min: 0, max: 3, initial: 0};
         const dangerLevel = {requiredInteger, min: 0, max: 8, initial: 0};
-        const dangerBoxes = {requiredInteger, min: 2, max: 4, initial: 2};
-        const dangerChecked = {requiredInteger, min: 0, max: 4, initial: 0};
+        const dangerBoxes = {requiredInteger, min: 2, max: 5, initial: 2};
+        const dangerChecked = {requiredInteger, min: 0, max: 5, initial: 0};
         const burdenScore = {requiredInteger, min: 0, max: 5, initial: 0};
 
         return {
@@ -77,11 +77,19 @@ class PCBaseActorModel extends foundry.abstract.TypeDataModel {
 
 export class HumanPCActorModel extends PCBaseActorModel {
     static defineSchema() {
+        const fields = foundry.data.fields;
         const schema = super.defineSchema();
 
-        schema.bio.position = new foundry.data.fields.StringField();
-        schema.bio.nationality = new foundry.data.fields.StringField();
-        schema.bio.station = new foundry.data.fields.StringField();
+        schema.bio = new fields.SchemaField({
+            look: new fields.StringField(),
+            pronouns: new fields.StringField(),
+            servicerecord: new fields.StringField(),
+            temperament: new fields.StringField(),
+            distinction: new fields.StringField(),
+            position: new fields.StringField(),
+            nationality: new fields.StringField(),
+            station: new fields.StringField()
+        });
 
         return schema;
     }
@@ -90,12 +98,20 @@ export class HumanPCActorModel extends PCBaseActorModel {
 
 export class DragonPCActorModel extends PCBaseActorModel {
     static defineSchema() {
+        const fields = foundry.data.fields;
         const schema = super.defineSchema();
 
-        schema.bio.breed = new foundry.data.fields.StringField();
-        schema.bio.age = new foundry.data.fields.StringField();
-        schema.bio.education = new foundry.data.fields.StringField();
-        schema.bio.weightclass = new foundry.data.fields.StringField({choices: ["light-weight", "medium-weight", "heavy-weight"]});
+        schema.bio = new fields.SchemaField({
+            look: new fields.StringField(),
+            pronouns: new fields.StringField(),
+            servicerecord: new fields.StringField(),
+            temperament: new fields.StringField(),
+            distinction: new fields.StringField(),
+            breed: new fields.StringField(),
+            age: new fields.StringField(),
+            education: new fields.StringField(),
+            weightclass: new fields.StringField({choices: ["light-weight", "middle-weight", "heavy-weight"]})
+        });
 
         return schema;
     }
@@ -112,7 +128,7 @@ export class NPCActorModel extends foundry.abstract.TypeDataModel {
         return {
             look: new fields.StringField(),
             ambition: new fields.StringField(),
-            npcType: new fields.StringField({choices: ["human", "light-weight", "medium-weight", "heavy-weight"]}),
+            npcType: new fields.StringField({choices: ["human", "light-weight", "middle-weight", "heavy-weight"]}),
             attributes: new fields.SchemaField({
                 body: new fields.SchemaField({
                     value: new fields.NumberField(abilityScore),

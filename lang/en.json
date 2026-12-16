@@ -183,7 +183,7 @@
     "NPC_TYPES": {
       "human": "Human",
       "light-weight" : "Light-Weight",
-      "medium-weight": "Medium-Weight",
+      "middle-weight": "Middle-weight",
       "heavy-weight": "Heavy-Weight"
     },
     "ATTRIBUTES": {
