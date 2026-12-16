@@ -10,34 +10,49 @@
             <input type="text" name="name" value="{{document.name}}">
             {{/if}}
         </label>
+        {{#if (eq document.type "resource")}}
+        <label class="tem-base-item-sheet__field tem-base-item-sheet__field--multiline">
+            <span>{{localize "Temeraire.Description"}}</span>
+            <textarea name="system.description" rows="4">{{system.description}}</textarea>
+        </label>
+        {{/if}}
         {{#each itemFields as |field|}}
             {{#if field.isBoolean}}
                 <label class="tem-base-item-sheet__checkbox">
                     <input type="checkbox" name="system.{{field.name}}" {{#if field.value}}checked{{/if}}>
                     {{localize field.label}}
                 </label>
-            {{else if field.isUsesCheckboxes}}
+            {{else if field.isResourceUses}}
+                <div class="tem-base-item-sheet__field">
+                    <span>{{localize field.label}}</span>
+                    <div class="tem-base-item-sheet__level">
+                        {{#if field.canDecreaseUses}}
+                        <button class="tem-base-item-sheet__level-button" type="button" data-action="changeResourceUses" data-delta="-1" aria-label="{{localize 'Temeraire.DecreaseUses'}}">-</button>
+                        {{/if}}
+                        <span class="tem-base-item-sheet__level-value">{{field.value}}</span>
+                        {{#if field.canIncreaseUses}}
+                        <button class="tem-base-item-sheet__level-button" type="button" data-action="changeResourceUses" data-delta="1" aria-label="{{localize 'Temeraire.IncreaseUses'}}">+</button>
+                        {{/if}}
+                    </div>
+                </div>
+            {{else if field.isResourceChecked}}
                 <div class="tem-base-item-sheet__field">
                     <span>{{localize field.label}}</span>
                     <span class="tem-base-item-sheet__uses-boxes" role="group" aria-label="{{localize field.label}}">
                         {{#each field.boxes as |box|}}
-                        <input type="checkbox" data-action="updateUses" aria-label="{{localize 'Temeraire.Uses'}} {{box.number}}" {{#if box.checked}}checked{{/if}}>
+                        <input type="checkbox" data-action="updateResourceChecked" aria-label="{{localize 'Temeraire.Uses'}} {{box.number}}" {{#if box.checked}}checked{{/if}}>
                         {{/each}}
                     </span>
                 </div>
             {{else if field.isExpertiseLevel}}
-                <div class="tem-base-item-sheet__field">
+                <label class="tem-base-item-sheet__field">
                     <span>{{localize field.label}}</span>
-                    <div class="tem-base-item-sheet__level">
-                        {{#if field.canDecreaseLevel}}
-                        <button class="tem-base-item-sheet__level-button" type="button" data-action="changeExpertiseLevel" data-delta="-1" aria-label="{{localize 'Temeraire.DecreaseLevel'}}">-</button>
-                        {{/if}}
-                        <span class="tem-base-item-sheet__level-value">{{field.value}}</span>
-                        {{#if field.canIncreaseLevel}}
-                        <button class="tem-base-item-sheet__level-button" type="button" data-action="changeExpertiseLevel" data-delta="1" aria-label="{{localize 'Temeraire.IncreaseLevel'}}">+</button>
-                        {{/if}}
-                    </div>
-                </div>
+                    <select name="system.{{field.name}}" data-action="changeExpertiseLevel">
+                        <option value="1" {{#if (eq field.value 1)}}selected{{/if}}>{{localize "Temeraire.EXPERTISE_LEVELS.1"}}</option>
+                        <option value="2" {{#if (eq field.value 2)}}selected{{/if}}>{{localize "Temeraire.EXPERTISE_LEVELS.2"}}</option>
+                        <option value="3" {{#if (eq field.value 3)}}selected{{/if}}>{{localize "Temeraire.EXPERTISE_LEVELS.3"}}</option>
+                    </select>
+                </label>
             {{else}}
                 {{#if field.isTextarea}}
                     <label class="tem-base-item-sheet__field tem-base-item-sheet__field--multiline">

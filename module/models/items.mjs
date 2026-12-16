@@ -34,6 +34,8 @@ export class ResourceItemModel extends foundry.abstract.TypeDataModel {
         
         return {
             uses: new fields.NumberField({ requiredInteger, min: 0, max: 5, initial: 1 }),
+            checked: new fields.NumberField({ requiredInteger, min: 0, max: 5, initial: 0 }),
+            description: new fields.StringField({ required: true, nullable: false, initial: "" })
         }
     }
 }

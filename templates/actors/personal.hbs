@@ -13,9 +13,9 @@
 			</button>
 		</header>
 		{{#each itemsByType.bond as |item|}}
-			<div class="tem-bio__item">
+			<div class="tem-bio__item" data-item-id="{{item.id}}">
 				<details class="tem-bio__connection-details">
-					<summary class="tem-bio__connection-name">{{item.name}}</summary>
+					<summary class="tem-bio__connection-name" draggable="true">{{item.name}}</summary>
 					<div class="tem-bio__connection-description">{{item.system.description}}</div>
 				</details>
 				<button
@@ -54,9 +54,9 @@
 			</button>
 		</header>
 		{{#each itemsByType.trait as |item|}}
-			<div class="tem-bio__item">
+			<div class="tem-bio__item" data-item-id="{{item.id}}">
 				<details class="tem-bio__connection-details">
-					<summary class="tem-bio__connection-name">{{item.name}}</summary>
+					<summary class="tem-bio__connection-name" draggable="true">{{item.name}}</summary>
 					<div class="tem-bio__connection-description">{{item.system.description}}</div>
 				</details>
 				<button
@@ -95,9 +95,9 @@
 			</button>
 		</header>
 		{{#each itemsByType.ability as |item|}}
-			<div class="tem-bio__item">
+			<div class="tem-bio__item" data-item-id="{{item.id}}">
 				<details class="tem-bio__connection-details">
-					<summary class="tem-bio__connection-name">{{item.name}}</summary>
+					<summary class="tem-bio__connection-name" draggable="true">{{item.name}}</summary>
 					<div class="tem-bio__connection-description">{{item.system.description}}</div>
 				</details>
 				<button

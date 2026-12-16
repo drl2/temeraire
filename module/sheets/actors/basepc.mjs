@@ -15,6 +15,8 @@ async function updateItemAndRestoreScroll(sheet, item, updates) {
 }
 
 export default class BaseActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+    _dragListenersAdded = new WeakSet();
+
     static DEFAULT_OPTIONS = {
         classes: ["temeraire-sheet"],
         window: {
@@ -79,6 +81,39 @@ export default class BaseActorSheet extends HandlebarsApplicationMixin(ActorShee
 
 
 
+    async _onRender(context, options) {
+        await super._onRender(context, options);
+        
+        // Wire up drag start events for draggable items
+        // Use a WeakSet to avoid adding duplicate listeners on re-renders
+        const draggableItems = this.element.querySelectorAll("[draggable='true']");
+        for (const item of draggableItems) {
+            if (!this._dragListenersAdded.has(item)) {
+                item.addEventListener("dragstart", (event) => this._onDragStart(event));
+                this._dragListenersAdded.add(item);
+            }
+        }
+
+        // Allow drops on the window (use event delegation for bubbling events)
+        const windowContent = this.element.querySelector(".window-content");
+        if (windowContent) {
+            // Remove old handlers first
+            if (this._dragOverHandler) {
+                windowContent.removeEventListener("dragover", this._dragOverHandler);
+            }
+            if (this._dropHandler) {
+                windowContent.removeEventListener("drop", this._dropHandler);
+            }
+            
+            // Add new handlers
+            this._dragOverHandler = (event) => this._onDragOver(event);
+            this._dropHandler = (event) => this._onDrop(event);
+            
+            windowContent.addEventListener("dragover", this._dragOverHandler);
+            windowContent.addEventListener("drop", this._dropHandler);
+        }
+    }
+
     async _prepareContext(options) {
         const context = await super._prepareContext(options);
         const actor = this.actor;
@@ -95,13 +130,15 @@ export default class BaseActorSheet extends HandlebarsApplicationMixin(ActorShee
         context.itemsByType = items;
         context.resourceRows = (items.resource ?? []).map(item => {
             const uses = Math.max(0, Math.min(5, Number(item.system.uses ?? 1)));
+            const checked = Math.min(Math.max(0, Number(item.system.checked) || 0), uses);
             return {
                 id: item.id,
                 name: item.name,
                 uses,
+                checked,
                 description: item.system.description,
-                boxes: Array.from({ length: 5 }, (_, index) => ({
-                    checked: index < uses,
+                boxes: Array.from({ length: uses }, (_, index) => ({
+                    checked: index < checked,
                     number: index + 1
                 }))
             };
@@ -144,7 +181,7 @@ export default class BaseActorSheet extends HandlebarsApplicationMixin(ActorShee
                 number: index + 1
             })),
             atMinimumBoxes: danger.boxes <= 2,
-            atMaximumBoxes: danger.boxes >= 4
+            atMaximumBoxes: danger.boxes >= 5
         }));
 
         context.tabs = this._prepareTabs("primary");
@@ -385,8 +422,8 @@ export default class BaseActorSheet extends HandlebarsApplicationMixin(ActorShee
         if (!item || item.type !== "resource") return;
 
         const boxGroup = target.closest(".tem-resources__uses-boxes");
-        const uses = boxGroup.querySelectorAll("input[type='checkbox']:checked").length;
-        await updateItemAndRestoreScroll(this, item, { "system.uses": uses });
+        const checked = boxGroup.querySelectorAll("input[type='checkbox']:checked").length;
+        await updateItemAndRestoreScroll(this, item, { "system.checked": checked });
     }
 
     static async _onEditAreaOfExpertise(event, target) {
@@ -724,7 +761,7 @@ export default class BaseActorSheet extends HandlebarsApplicationMixin(ActorShee
         const delta = Number(target.dataset.delta);
         if (!danger || ![-1, 1].includes(delta)) return;
 
-        const boxes = Math.max(2, Math.min(4, danger.boxes + delta));
+        const boxes = Math.max(2, Math.min(5, danger.boxes + delta));
         const checked = Math.min(danger.checked, boxes);
         if (boxes === danger.boxes && checked === danger.checked) return;
 
@@ -771,6 +808,80 @@ export default class BaseActorSheet extends HandlebarsApplicationMixin(ActorShee
         await this.actor.deleteEmbeddedDocuments("Item", [item.id]);
     }
 
+    _onDragStart(event) {
+        const element = event.currentTarget;
+        // Look for data-item-id on the current element or walk up the DOM tree
+        let itemId = element.dataset.itemId;
+        if (!itemId) {
+            const container = element.closest("[data-item-id]");
+            itemId = container?.dataset.itemId;
+        }
+        if (!itemId) return;
+
+        const item = this.actor.items.get(itemId);
+        if (!item) return;
+
+        // Create the drag data for Foundry's standard drag/drop
+        const dragData = {
+            type: "Item",
+            uuid: item.uuid
+        };
+
+        event.dataTransfer.effectAllowed = "copy";
+        event.dataTransfer.setData("application/json", JSON.stringify(dragData));
+
+        // Create a simple canvas-based drag image with the item name
+        const canvas = document.createElement("canvas");
+        canvas.width = 32;
+        canvas.height = 32;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#666";
+        ctx.fillRect(0, 0, 32, 32);
+        ctx.fillStyle = "#fff";
+        ctx.font = "10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(item.name.substring(0, 3), 16, 16);
+        event.dataTransfer.setDragImage(canvas, 16, 16);
+    }
+
+    _onDragOver(event) {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+    }
+
+    async _onDrop(event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        let dragData;
+        try {
+            dragData = JSON.parse(event.dataTransfer.getData("application/json"));
+        } catch (error) {
+            console.warn("Failed to parse drag data:", error);
+            return;
+        }
+
+        // Only handle Item drops
+        if (dragData.type !== "Item") return;
+
+        // Get the dragged item from its UUID
+        const draggedItem = await fromUuid(dragData.uuid);
+        if (!draggedItem || !(draggedItem instanceof Item)) {
+            console.warn("Could not retrieve item from UUID:", dragData.uuid);
+            return;
+        }
+
+        // Don't duplicate if it's from the same actor
+        if (draggedItem.actor && draggedItem.actor === this.actor) return;
+
+        // Create a copy of the item data
+        const itemData = draggedItem.toObject();
+        delete itemData._id; // Remove ID to create a new item
+
+        // Add the item to this actor
+        await this.actor.createEmbeddedDocuments("Item", [itemData]);
+    }
 
 
 }
@@ -923,3 +1034,52 @@ Hooks.on("renderChatMessageHTML", (_message, html) => {
         });
     }
 });
+
+// Global handler for dropping items onto the items sidebar to create world items
+Hooks.on("renderSidebar", (_app, html) => {
+    const itemsTab = html.querySelector("#items");
+    if (!itemsTab) return;
+    
+    // Add dragover and drop listeners to the items tab
+    itemsTab.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+        itemsTab.classList.add("drag-over");
+    });
+    
+    itemsTab.addEventListener("dragleave", (event) => {
+        // Only remove the class if we're leaving the tab completely
+        if (!itemsTab.contains(event.relatedTarget)) {
+            itemsTab.classList.remove("drag-over");
+        }
+    });
+    
+    itemsTab.addEventListener("drop", async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        itemsTab.classList.remove("drag-over");
+        
+        try {
+            const dragData = JSON.parse(event.dataTransfer.getData("application/json"));
+            if (dragData.type !== "Item") return;
+            
+            const draggedItem = await fromUuid(dragData.uuid);
+            if (!draggedItem || !(draggedItem instanceof Item)) return;
+            
+            // Skip if it's already a world item
+            if (!draggedItem.actor) return;
+            
+            // Create a world item from the embedded item
+            const itemData = draggedItem.toObject();
+            delete itemData._id;
+            
+            await Item.create(itemData);
+            ui.notifications.info(`Created world item: ${draggedItem.name}`);
+        } catch (error) {
+            // Silently fail if data wasn't our format
+        }
+    });
+});
+
+
+
